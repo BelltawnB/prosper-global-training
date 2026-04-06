@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prosper Global Orientation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --pg-navy:#0D1F35;
+  --pg-navy-mid:#162B45;
+  --pg-navy-light:#1E3A56;
+  --pg-teal:#2EC4B6;
+  --pg-teal-light:#5ED8CF;
+  --pg-white:#FFFFFF;
+  --pg-off:#F4F7FA;
+  --pg-text:#1A1A2E;
+  --pg-gray:#6B7C93;
+  --pg-border:#E2E8F0;
+}
+
+body{
+  min-height:100vh;
+  background:var(--pg-navy);
+  background-image:
+    radial-gradient(ellipse at 10% 80%, rgba(46,196,182,0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 10%, rgba(46,196,182,0.05) 0%, transparent 45%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Inter',sans-serif;
+  padding:24px 20px;
+}
+
+/* ── Top bar ── */
+.topbar{
+  width:100%;max-width:820px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;padding:0 2px;
+}
+
+.pg-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.pg-logo-mark{width:38px;height:38px}
+.pg-wordmark{display:flex;flex-direction:column;line-height:1}
+.pg-name{color:white;font-size:17px;font-weight:700;letter-spacing:-.3px}
+.pg-sub{color:var(--pg-teal);font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+
+.mod-counter{color:rgba(255,255,255,0.4);font-size:12px;font-weight:500}
+
+/* ── Progress ── */
+.prog-wrap{width:100%;max-width:820px;margin-bottom:14px}
+.prog-bar{height:2px;background:rgba(255,255,255,0.1);border-radius:1px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--pg-teal),var(--pg-teal-light));border-radius:1px;transition:width .5s ease}
+
+/* ── Card ── */
+.card{
+  width:100%;max-width:820px;
+  background:white;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.06);
+  display:flex;
+  flex-direction:column;
+}
+.card-body{display:flex;flex:1;min-height:0}
+
+/* ── Avatar panel ── */
+.av-panel{
+  width:200px;flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 16px;
+  transition:background .4s;
+  border-right:1px solid var(--pg-border);
+}
+.av-panel.t-bg{background:var(--pg-off)}
+.av-panel.q-bg{background:var(--pg-navy);border-right-color:transparent}
+
+.av-name{font-size:14px;font-weight:700;margin-top:12px;text-align:center;transition:color .3s}
+.av-name.light{color:white}
+.av-name.dark{color:var(--pg-text)}
+.av-role{font-size:11px;margin-top:2px;text-align:center;transition:color .3s}
+.av-role.light{color:rgba(255,255,255,0.5)}
+.av-role.dark{color:var(--pg-gray)}
+
+.av-status{
+  margin-top:8px;padding:4px 14px;border-radius:20px;
+  font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600;
+  transition:all .3s;
+}
+.s-idle{background:rgba(0,0,0,0.06);color:#999}
+.s-idle-light{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.45)}
+.s-talk{background:rgba(46,196,182,0.15);color:var(--pg-teal)}
+.s-listen{background:rgba(255,210,63,0.15);color:#D4A017}
+.s-record{background:rgba(220,50,50,0.15);color:#c0392b}
+
+/* ── Content panel ── */
+.content{flex:1;padding:36px 32px 28px;display:flex;flex-direction:column;background:white}
+
+.mod-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 12px;border-radius:20px;
+  background:rgba(46,196,182,0.1);color:var(--pg-teal);
+  font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:10px;width:fit-content;
+}
+.mod-title{
+  color:var(--pg-navy);
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:700;line-height:1.25;margin-bottom:16px;
+}
+.mod-text{color:#334155;font-size:14.5px;line-height:1.85;flex:1;margin-bottom:20px}
+.ph{color:#bbb;font-style:italic}
+
+/* ── Stats ── */
+.stats-row{display:flex;gap:10px;margin-bottom:18px}
+.stat-card{
+  flex:1;padding:12px 14px;border-radius:10px;
+  background:var(--pg-navy);text-align:center;
+}
+.stat-num{font-size:20px;font-weight:700;color:var(--pg-teal);font-family:'Playfair Display',serif;line-height:1}
+.stat-lbl{font-size:10px;color:rgba(255,255,255,0.55);margin-top:4px;line-height:1.3}
+
+/* ── Rebrand callout ── */
+.rebrand-box{
+  padding:12px 16px;border-radius:10px;
+  background:linear-gradient(135deg,var(--pg-navy) 0%,var(--pg-navy-light) 100%);
+  border:1px solid rgba(46,196,182,0.3);
+  margin-bottom:18px;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.rebrand-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.rebrand-text{font-size:13px;color:rgba(255,255,255,0.85);line-height:1.6}
+.rebrand-text strong{color:var(--pg-teal)}
+
+/* ── Controls ── */
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.btn{
+  padding:9px 18px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .15s;display:flex;align-items:center;gap:6px;
+  border:none;
+}
+.b-primary{background:var(--pg-navy);color:white}.b-primary:hover{background:var(--pg-navy-light)}
+.b-teal{background:var(--pg-teal);color:white}.b-teal:hover{background:var(--pg-teal-light);color:var(--pg-navy)}
+.b-outline{background:transparent;border:1.5px solid var(--pg-navy);color:var(--pg-navy)}.b-outline:hover{background:var(--pg-off)}
+.b-ghost{background:transparent;border:1.5px solid rgba(255,255,255,0.2);color:white}.b-ghost:hover{border-color:var(--pg-teal);color:var(--pg-teal)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ── Dots ── */
+.dots{display:flex;gap:5px;align-items:center}
+.dot{height:6px;border-radius:3px;cursor:pointer;border:none;padding:0;transition:all .3s}
+.dot.active{background:var(--pg-teal)}.dot.done{background:rgba(46,196,182,0.35)}.dot.pending{background:#dde}
+
+/* ── QA panel ── */
+.qa-wrap{flex:1;display:flex;flex-direction:column;padding:28px 28px 22px;background:white}
+.qa-lbl{
+  font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--pg-teal);margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.qa-lbl::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--pg-teal);flex-shrink:0}
+
+.chat-area{flex:1;overflow-y:auto;max-height:240px;margin-bottom:14px;padding-right:4px;display:flex;flex-direction:column;gap:10px}
+.chat-empty{color:#bbb;font-size:13.5px;font-style:italic}
+.msg-u,.msg-a{display:flex}
+.msg-u{justify-content:flex-end}.msg-a{justify-content:flex-start}
+.bubble{max-width:82%;padding:9px 15px;font-size:13.5px;line-height:1.6;border-radius:12px}
+.msg-u .bubble{background:var(--pg-navy);color:white;border-radius:12px 12px 3px 12px}
+.msg-a .bubble{background:var(--pg-off);color:#222;border-radius:12px 12px 12px 3px}
+.typing-bubble{background:var(--pg-off);padding:9px 16px;border-radius:12px 12px 12px 3px;display:inline-flex;gap:4px;align-items:center}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:#aaa;animation:tdot 1.2s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+.input-row{display:flex;gap:8px}
+.chat-input{
+  flex:1;padding:10px 15px;border-radius:8px;
+  border:1.5px solid var(--pg-border);background:white;
+  color:#222;font-size:13.5px;font-family:'Inter',sans-serif;outline:none;
+  transition:border-color .2s;
+}
+.chat-input:focus{border-color:var(--pg-teal)}
+.chat-input::placeholder{color:#bbb}
+
+.mic-btn{
+  width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  transition:all .2s;flex-shrink:0;
+}
+.mic-idle{background:var(--pg-off);color:var(--pg-gray)}.mic-idle:hover{background:#e2e8f0}
+.mic-active{background:#e74c3c;color:white;animation:pmb .8s ease-in-out infinite}
+@keyframes pmb{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+/* ── Card footer ── */
+.card-footer{
+  background:var(--pg-navy);padding:10px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(255,255,255,0.06);
+}
+.footer-text{color:rgba(255,255,255,0.35);font-size:11px}
+.footer-link{color:var(--pg-teal);font-size:11px;text-decoration:none}
+.footer-link:hover{text-decoration:underline}
+
+/* ── Avatar SVG animations ── */
+@keyframes pring{0%{r:35;opacity:.5}100%{r:56;opacity:0}}
+.pring{animation:pring 1.3s ease-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.b1{animation:bounce 1s ease-in-out infinite}
+.b2{animation:bounce 1s .2s ease-in-out infinite}
+.b3{animation:bounce 1s .4s ease-in-out infinite}
+
+#resume-btn{margin-top:18px;display:none}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="pg-logo">
+    <!-- Prosper Global logo mark: arrow + heart concept in teal/navy -->
+    <svg class="pg-logo-mark" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="19" r="19" fill="#0D1F35"/>
+      <!-- Arrow pointing up-right -->
+      <path d="M11 27 L26 12 M26 12 H17 M26 12 V21" stroke="#2EC4B6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Heart beneath -->
+      <path d="M13 23 C13 21 15 19.5 17 21 C19 19.5 21 21 21 23 C21 25 17 27.5 17 27.5 C17 27.5 13 25 13 23Z" fill="#2EC4B6" opacity=".4"/>
+    </svg>
+    <div class="pg-wordmark">
+      <div class="pg-name">Prosper Global</div>
+      <div class="pg-sub">fka Mercy Corps</div>
+    </div>
+  </div>
+  <span class="mod-counter" id="mod-counter">Module 1 of 7</span>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <!-- Avatar -->
+    <div class="av-panel t-bg" id="av-panel">
+      <svg width="124" height="148" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="105" rx="28" ry="18" fill="#0D1F35" opacity=".9"/>
+        <rect x="43" y="88" width="14" height="12" rx="4" fill="#F4A96A"/>
+        <circle cx="50" cy="52" r="32" fill="#F4A96A"/>
+        <ellipse cx="50" cy="24" rx="32" ry="14" fill="#2C1810"/>
+        <ellipse cx="22" cy="42" rx="8" ry="18" fill="#2C1810"/>
+        <ellipse cx="78" cy="42" rx="8" ry="18" fill="#2C1810"/>
+        <circle cx="38" cy="50" r="5" fill="white"/>
+        <circle cx="62" cy="50" r="5" fill="white"/>
+        <circle cx="39" cy="51" r="3" fill="#2C1810"/>
+        <circle cx="63" cy="51" r="3" fill="#2C1810"/>
+        <circle cx="40" cy="50" r="1" fill="white"/>
+        <circle cx="64" cy="50" r="1" fill="white"/>
+        <path d="M32 43 Q38 40 44 43" stroke="#2C1810" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M56 43 Q62 40 68 43" stroke="#2C1810" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path id="mouth" d="M38 63 Q50 67 62 63" stroke="#C0624A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="28" cy="60" r="6" fill="#F08080" opacity=".3"/>
+        <circle cx="72" cy="60" r="6" fill="#F08080" opacity=".3"/>
+        <path d="M35 96 L50 108 L65 96" fill="#162B45"/>
+        <circle cx="50" cy="52" r="35" fill="none" stroke="#2EC4B6" stroke-width="2" opacity="0" id="pring1" class="pring" style="animation-play-state:paused"/>
+        <g id="ldots" style="display:none">
+          <circle cx="76" cy="32" r="3" fill="#2EC4B6" opacity=".9" class="b1"/>
+          <circle cx="83" cy="24" r="2.2" fill="#2EC4B6" opacity=".7" class="b2"/>
+          <circle cx="89" cy="17" r="1.6" fill="#2EC4B6" opacity=".5" class="b3"/>
+        </g>
+      </svg>
+      <div class="av-name dark" id="av-name">Amara</div>
+      <div class="av-role dark" id="av-role">Training Guide</div>
+      <div class="av-status s-idle" id="av-status">○ Ready</div>
+      <button class="btn b-ghost" id="resume-btn" onclick="resumeTraining()">← Resume</button>
+    </div>
+
+    <!-- Training panel -->
+    <div class="content" id="train-panel">
+      <div class="mod-tag" id="mod-tag">Module 1</div>
+      <div class="mod-title" id="mod-title">Welcome</div>
+
+      <!-- Stats (module 6 only) -->
+      <div class="stats-row" id="stats-row" style="display:none">
+        <div class="stat-card"><div class="stat-num">38M</div><div class="stat-lbl">People reached in 2024</div></div>
+        <div class="stat-card"><div class="stat-num">$522M</div><div class="stat-lbl">Total revenue FY2024</div></div>
+        <div class="stat-card"><div class="stat-num">86%</div><div class="stat-lbl">Spent on programs</div></div>
+        <div class="stat-card"><div class="stat-num">40+</div><div class="stat-lbl">Countries</div></div>
+      </div>
+
+      <!-- Rebrand callout (module 7 only) -->
+      <div class="rebrand-box" id="rebrand-box" style="display:none">
+        <div class="rebrand-icon">🔄</div>
+        <div class="rebrand-text"><strong>Becoming Prosper Global</strong> in September 2026 — same mission, new identity. The new logo combines an arrow and a heart: compassion in action.</div>
+      </div>
+
+      <div class="mod-text" id="mod-text"><span class="ph">Press "Start" to begin this module</span></div>
+      <div class="ctrls">
+        <button class="btn b-primary" id="start-btn" onclick="startModule()">▶ Start</button>
+        <button class="btn b-outline" id="pause-btn" style="display:none" onclick="pauseForQuestion()">⏸ Question</button>
+        <button class="btn b-teal" id="next-btn" style="display:none" onclick="nextModule()">Next →</button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <!-- QA panel -->
+    <div class="qa-wrap" id="qa-panel" style="display:none;flex-direction:column">
+      <div class="qa-lbl">Training Paused — Ask Amara</div>
+      <div class="chat-area" id="chat-area">
+        <div class="chat-empty" id="chat-empty">What's your question? Type or tap the mic 🎙️</div>
+      </div>
+      <div class="input-row">
+        <input class="chat-input" id="q-input" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendQ()"/>
+        <button class="mic-btn mic-idle" id="mic-btn" onclick="toggleMic()" title="Ask by voice">🎙️</button>
+        <button class="btn b-primary" id="ask-btn" onclick="sendQ()">Ask</button>
+      </div>
+      <div style="color:#bbb;font-size:11px;margin-top:8px;text-align:center">Tap 🎙️ to speak your question</div>
+    </div>
+  </div>
+
+  <div class="card-footer">
+    <span class="footer-text">Source: mercycorps.org/prosper-global · 2024 Annual Report · Form 990 FY2024</span>
+    <a class="footer-link" href="https://www.mercycorps.org/prosper-global" target="_blank">Learn about Prosper Global ↗</a>
+  </div>
+</div>
+
+<script>
+const MODULES = [
+  {
+    id:1, title:"Welcome", stats:false, rebrand:false,
+    text:"Hi! I'm Amara, your orientation guide. This training will walk you through the organization's history, mission, programs, approach, impact, and one major update — a name change. You can ask me questions at any point. Just tap 'Question', then type or speak."
+  },
+  {
+    id:2, title:"History & Scale", stats:false, rebrand:false,
+    text:"The organization was founded in 1979 as the Save the Refugees Fund, responding to the Cambodian genocide. Now known as Mercy Corps — and soon Prosper Global — it operates in more than 40 countries with over 5,000 staff. A defining principle: roughly 95% of team members are nationals from the countries where they work."
+  },
+  {
+    id:3, title:"Mission & Vision", stats:false, rebrand:false,
+    text:"The mission is to alleviate suffering, poverty, and oppression by helping people build secure, productive, and just communities. The vision is a world where every community can prosper — not just survive. This means going beyond emergency relief to address root causes of poverty, conflict, and climate vulnerability."
+  },
+  {
+    id:4, title:"What We Do", stats:false, rebrand:false,
+    text:"The work spans six areas: emergency humanitarian response; food and water security; economic opportunity and market systems development; conflict management and peacebuilding; climate resilience; and youth empowerment. A defining feature is staying in communities long after the acute crisis ends."
+  },
+  {
+    id:5, title:"How We Work", stats:false, rebrand:false,
+    text:"The model is locally-led — partnering with communities, governments, businesses, and civil society rather than imposing external solutions. The Pathway to Possibility strategy commits to being climate-smart, evidence-driven, innovative, locally-led, and inclusive. Market systems thinking is central: strengthening local economies so communities become self-sustaining over time."
+  },
+  {
+    id:6, title:"2024 Impact & Finances", stats:true, rebrand:false,
+    text:"In 2024, the organization reached 38 million people worldwide across 40+ countries. Total revenue for fiscal year 2024 was approximately $522 million — the majority from US government grants. Over the past five years, 86% of all resources have gone directly to programs. Major 2024 responses included Gaza, Ukraine, Sudan, DRC, Lebanon, Nigeria, Ethiopia, and Guatemala."
+  },
+  {
+    id:7, title:"Becoming Prosper Global", stats:false, rebrand:true,
+    text:"In September 2026, Mercy Corps will officially become Prosper Global. The new name reflects the conviction that every community deserves the opportunity to thrive. The new logo combines an arrow and a heart — representing compassion in action. The mission, values, programs, and staff remain the same. In 2025, major USAID funding cuts forced the end of more than two-thirds of US government-funded programs — a significant shift, but the commitment to communities is unchanged."
+  }
+];
+
+const SYSTEM = `You are Amara, a friendly orientation guide for Prosper Global (formerly Mercy Corps). Answer questions using these verified facts:
+
+IDENTITY
+- Currently: Mercy Corps | Becoming: Prosper Global (September 2026)
+- New logo: arrow + heart = "compassion in action"
+- Mission unchanged: alleviate suffering, poverty, oppression; help build secure, productive, just communities
+
+FOUNDING & SCALE
+- Founded 1979 (Save the Refugees Fund, Cambodian genocide response)
+- 40+ countries, 5,000+ staff, ~95% local nationals
+
+PROGRAM AREAS
+- Emergency humanitarian response
+- Food and water security
+- Economic opportunity / market systems development
+- Conflict management and peacebuilding
+- Climate resilience
+- Youth empowerment
+
+APPROACH
+- Locally-led model; community partnerships
+- Pathway to Possibility strategy: climate-smart, evidence-driven, innovative, locally-led, inclusive
+- Market systems development (sustainable, not one-time aid)
+
+2024 IMPACT
+- 38 million people reached globally
+- Key figures: 134,000 in Palestine, 63,000 in Ukraine, 125,000 in Sudan, 598,000 in DRC
+- Active in: Gaza, Ukraine, Sudan, DRC, Lebanon, Nigeria, Ethiopia, Guatemala, Senegal
+
+FINANCES (FY2024, year ending June 30 2024)
+- Total revenue: ~$522 million
+- 86% of resources spent directly on programs (5-year average)
+- 2025 USAID cuts ended 2/3 of US-funded programs
+
+Answer warmly and concisely. Stay grounded in these facts. End with a brief invitation to ask more or return to the training.`;
+
+let moduleIdx=0, narrating=false, textDone=false, typeTimer=null, recognition=null, isRecording=false, chatHistory=[];
+
+function setAvatarState(state){
+  const st=document.getElementById('av-status');
+  const pr=document.getElementById('pring1');
+  const ld=document.getElementById('ldots');
+  const mo=document.getElementById('mouth');
+  const nm=document.getElementById('av-name');
+  const rl=document.getElementById('av-role');
+  pr.style.animationPlayState='paused'; pr.style.opacity='0'; ld.style.display='none';
+  if(state==='talking'){
+    st.className='av-status s-talk'; st.textContent='● Speaking';
+    pr.style.animationPlayState='running'; pr.style.opacity='1';
+    mo.setAttribute('d','M35 62 Q50 72 65 62');
+  } else if(state==='listening'){
+    st.className='av-status s-listen'; st.textContent='◉ Listening';
+    ld.style.display='block'; mo.setAttribute('d','M38 64 Q50 68 62 64');
+  } else if(state==='recording'){
+    st.className='av-status s-record'; st.textContent='⏺ Recording';
+    ld.style.display='block'; mo.setAttribute('d','M38 64 Q50 68 62 64');
+  } else {
+    const inQ = document.getElementById('qa-panel').style.display!=='none';
+    st.className = inQ ? 'av-status s-idle-light' : 'av-status s-idle';
+    st.textContent='○ Ready';
+    mo.setAttribute('d','M38 63 Q50 67 62 63');
+  }
+}
+
+function setAvatarTheme(dark){
+  document.getElementById('av-name').className = dark ? 'av-name light' : 'av-name dark';
+  document.getElementById('av-role').className = dark ? 'av-role light' : 'av-role dark';
+  document.getElementById('av-panel').className = dark ? 'av-panel q-bg' : 'av-panel t-bg';
+}
+
+function updateUI(){
+  const m=MODULES[moduleIdx];
+  document.getElementById('mod-tag').textContent=`Module ${m.id}`;
+  document.getElementById('mod-title').textContent=m.title;
+  document.getElementById('mod-counter').textContent=`Module ${moduleIdx+1} of ${MODULES.length}`;
+  document.getElementById('prog-fill').style.width=((moduleIdx/(MODULES.length-1))*100)+'%';
+  document.getElementById('mod-text').innerHTML='<span class="ph">Press "Start" to begin this module</span>';
+  document.getElementById('stats-row').style.display=m.stats?'flex':'none';
+  document.getElementById('rebrand-box').style.display=m.rebrand?'flex':'none';
+  document.getElementById('start-btn').style.display='';
+  document.getElementById('pause-btn').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  buildDots(); narrating=false; textDone=false; setAvatarState('idle'); setAvatarTheme(false);
+}
+
+function buildDots(){
+  const el=document.getElementById('dots'); el.innerHTML='';
+  MODULES.forEach((m,i)=>{
+    const b=document.createElement('button');
+    b.className='dot '+(i===moduleIdx?'active':i<moduleIdx?'done':'pending');
+    b.style.width=i===moduleIdx?'20px':'7px';
+    b.title=m.title;
+    b.onclick=()=>{stopSpeech();moduleIdx=i;updateUI();};
+    el.appendChild(b);
+  });
+}
+
+function speak(text, onEnd){
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.92; u.pitch = 1.05;
+    u.onend = ()=>{ setAvatarState('idle'); if(onEnd) onEnd(); };
+    window.speechSynthesis.speak(u);
+  } else {
+    if(onEnd) onEnd();
+  }
+}
+
+function typeAndSpeak(text, onDone){
+  if(typeTimer) clearInterval(typeTimer);
+  const el=document.getElementById('mod-text'); el.textContent=''; let i=0;
+  typeTimer=setInterval(()=>{i++;el.textContent=text.slice(0,i);if(i>=text.length){clearInterval(typeTimer);if(onDone)onDone();}},22);
+  speak(text);
+}
+
+function stopSpeech(){
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if(typeTimer) clearInterval(typeTimer);
+}
+
+function startModule(){
+  narrating=true; textDone=false; setAvatarState('talking');
+  document.getElementById('start-btn').style.display='none';
+  document.getElementById('pause-btn').style.display='';
+  typeAndSpeak(MODULES[moduleIdx].text,()=>{
+    textDone=true;
+    document.getElementById('pause-btn').style.display='none';
+    const nb=document.getElementById('next-btn'); nb.style.display='';
+    nb.textContent=moduleIdx<MODULES.length-1?'Next Module →':'↺ Restart';
+  });
+}
+
+function nextModule(){
+  stopSpeech();
+  moduleIdx=moduleIdx<MODULES.length-1?moduleIdx+1:0;
+  updateUI();
+}
+
+function pauseForQuestion(){
+  stopSpeech(); setAvatarState('listening'); setAvatarTheme(true);
+  document.getElementById('train-panel').style.display='none';
+  const qa=document.getElementById('qa-panel'); qa.style.display='flex'; qa.style.flexDirection='column';
+  document.getElementById('resume-btn').style.display='';
+}
+
+function resumeTraining(){
+  stopMic(); setAvatarState('idle'); setAvatarTheme(false);
+  document.getElementById('train-panel').style.display='';
+  document.getElementById('qa-panel').style.display='none';
+  document.getElementById('resume-btn').style.display='none';
+}
+
+function setupSpeechRecognition(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){document.getElementById('mic-btn').style.display='none';return;}
+  recognition=new SR(); recognition.continuous=false; recognition.interimResults=true; recognition.lang='en-US';
+  recognition.onresult=(e)=>{
+    let f='',t='';
+    for(let r of e.results){if(r.isFinal)f+=r[0].transcript;else t+=r[0].transcript;}
+    document.getElementById('q-input').value=(f||t).trim();
+  };
+  recognition.onend=()=>{
+    isRecording=false;
+    document.getElementById('mic-btn').className='mic-btn mic-idle';
+    document.getElementById('mic-btn').textContent='🎙️';
+    setAvatarState('listening');
+    const v=document.getElementById('q-input').value.trim();
+    if(v) sendQ();
+  };
+  recognition.onerror=()=>{isRecording=false;document.getElementById('mic-btn').className='mic-btn mic-idle';};
+}
+
+function toggleMic(){
+  if(!recognition){setupSpeechRecognition();if(!recognition)return;}
+  if(isRecording){stopMic();}
+  else{
+    isRecording=true;
+    document.getElementById('q-input').value='';
+    document.getElementById('q-input').placeholder='Listening...';
+    document.getElementById('mic-btn').className='mic-btn mic-active';
+    document.getElementById('mic-btn').textContent='⏹';
+    setAvatarState('recording');
+    recognition.start();
+  }
+}
+
+function stopMic(){
+  if(recognition&&isRecording) recognition.stop();
+  isRecording=false;
+  document.getElementById('q-input').placeholder='Type your question...';
+  document.getElementById('mic-btn').className='mic-btn mic-idle';
+  document.getElementById('mic-btn').textContent='🎙️';
+}
+
+function addMsg(role,text){
+  const ca=document.getElementById('chat-area');
+  const ce=document.getElementById('chat-empty');
+  if(ce) ce.style.display='none';
+  const d=document.createElement('div');
+  d.className=role==='user'?'msg-u':'msg-a';
+  d.innerHTML=`<div class="bubble">${text}</div>`;
+  ca.appendChild(d); ca.scrollTop=ca.scrollHeight;
+}
+
+function addTyping(){
+  const ca=document.getElementById('chat-area');
+  const d=document.createElement('div'); d.className='msg-a'; d.id='typing-ind';
+  d.innerHTML='<div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  ca.appendChild(d); ca.scrollTop=ca.scrollHeight;
+}
+
+async function sendQ(){
+  const inp=document.getElementById('q-input');
+  const q=inp.value.trim(); if(!q) return;
+  inp.value=''; stopMic();
+  addMsg('user',q); chatHistory.push({role:'user',content:q});
+  addTyping();
+  document.getElementById('ask-btn').disabled=true; setAvatarState('listening');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYSTEM,messages:chatHistory})
+    });
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||"I'm not sure — let's keep going with the training!";
+    chatHistory.push({role:'assistant',content:reply});
+    document.getElementById('typing-ind')?.remove();
+    addMsg('assistant',reply);
+    setAvatarState('talking');
+    speak(reply, ()=>setAvatarState('listening'));
+  } catch(e){
+    document.getElementById('typing-ind')?.remove();
+    addMsg('assistant','Connection error — please try again.'); setAvatarState('listening');
+  }
+  document.getElementById('ask-btn').disabled=false;
+}
+
+setupSpeechRecognition();
+updateUI();
+</script>
+</body>
+</html>
